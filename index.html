@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Soal Seni Budaya - US 2025/2026</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+--bg:#0B0B0F;--card:#14141A;--card2:#1C1C24;--border:#2A2A35;
+--text:#E8E2D6;--muted:#6E6E7A;--accent:#C8956C;
+--accent-glow:rgba(200,149,108,.12);--correct:#22C55E;
+--correct-bg:rgba(34,197,94,.08);--wrong:#EF4444;
+--wrong-bg:rgba(239,68,68,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* Ambient background */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambient .orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.35;animation:orbFloat 20s ease-in-out infinite}
+.ambient .orb:nth-child(1){width:400px;height:400px;background:radial-gradient(circle,rgba(200,149,108,.3),transparent);top:-10%;left:-5%;animation-delay:0s}
+.ambient .orb:nth-child(2){width:350px;height:350px;background:radial-gradient(circle,rgba(139,92,52,.25),transparent);bottom:-10%;right:-5%;animation-delay:-7s}
+.ambient .orb:nth-child(3){width:300px;height:300px;background:radial-gradient(circle,rgba(200,149,108,.15),transparent);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:-14s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-40px) scale(1.1)}50%{transform:translate(-20px,30px) scale(.95)}75%{transform:translate(40px,20px) scale(1.05)}}
+
+.noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.screen{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+.hidden{display:none!important}
+
+/* Start screen */
+.start-card{background:var(--card);border:1px solid var(--border);border-radius:1.25rem;padding:3rem;max-width:560px;width:100%;text-align:center;position:relative;overflow:hidden}
+.start-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.start-title{font-size:2rem;font-weight:900;letter-spacing:-.02em;line-height:1.2;margin-bottom:.5rem}
+.start-sub{color:var(--muted);font-size:.95rem;line-height:1.6;margin-bottom:2rem}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:2rem}
+.stat-box{background:var(--card2);border:1px solid var(--border);border-radius:.75rem;padding:1rem .5rem}
+.stat-num{font-size:1.5rem;font-weight:800;color:var(--accent)}
+.stat-label{font-size:.7rem;color:var(--muted);margin-top:.25rem;text-transform:uppercase;letter-spacing:.05em}
+
+.btn-start{background:linear-gradient(135deg,var(--accent),#A07050);color:#fff;border:none;padding:1rem 2.5rem;border-radius:.75rem;font-size:1.05rem;font-weight:700;cursor:pointer;transition:all .3s;font-family:inherit;position:relative;overflow:hidden}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(200,149,108,.3)}
+.btn-start:active{transform:translateY(0)}
+
+/* Quiz screen */
+.quiz-wrap{max-width:720px;width:100%;margin:0 auto;padding:1rem}
+.quiz-header{position:sticky;top:0;z-index:10;background:rgba(11,11,15,.85);backdrop-filter:blur(12px);padding:.75rem 0;margin-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.timer-bar{height:4px;background:var(--card2);border-radius:2px;overflow:hidden;margin-bottom:.75rem}
+.timer-fill{height:100%;border-radius:2px;transition:width 1s linear,background .5s}
+.timer-fill.green{background:var(--correct)}
+.timer-fill.yellow{background:#EAB308}
+.timer-fill.red{background:var(--wrong)}
+.quiz-top{display:flex;justify-content:space-between;align-items:center}
+.timer-text{font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:.5rem}
+.timer-text i{color:var(--accent)}
+.progress-text{font-size:.85rem;color:var(--muted)}
+.progress-text span{color:var(--accent);font-weight:700}
+
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:2rem;margin-bottom:1rem;animation:fadeSlide .4s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.q-num{font-size:.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+.q-text{font-size:1.1rem;font-weight:600;line-height:1.7}
+
+.options{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem}
+.opt-btn{display:flex;align-items:center;gap:.85rem;background:var(--card);border:1.5px solid var(--border);border-radius:.75rem;padding:1rem 1.25rem;cursor:pointer;transition:all .25s;text-align:left;font-family:inherit;font-size:.95rem;color:var(--text);width:100%;line-height:1.5}
+.opt-btn:hover:not(.disabled){border-color:var(--accent);background:var(--accent-glow)}
+.opt-btn .opt-letter{width:32px;height:32px;border-radius:50%;background:var(--card2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;transition:all .25s}
+.opt-btn:hover:not(.disabled) .opt-letter{border-color:var(--accent);color:var(--accent)}
+.opt-btn.correct{border-color:var(--correct);background:var(--correct-bg)}
+.opt-btn.correct .opt-letter{background:var(--correct);border-color:var(--correct);color:#fff}
+.opt-btn.wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+.opt-btn.wrong .opt-letter{background:var(--wrong);border-color:var(--wrong);color:#fff}
+.opt-btn.disabled{cursor:default;opacity:.7}
+.opt-btn.correct.disabled{opacity:1}
+.opt-btn.show-correct{border-color:var(--correct);background:var(--correct-bg);opacity:1}
+.opt-btn.show-correct .opt-letter{background:var(--correct);border-color:var(--correct);color:#fff}
+.opt-label{font-weight:500}
+.opt-btn.correct .opt-label{font-weight:700}
+
+.explanation{background:var(--card2);border:1px solid var(--border);border-radius:.75rem;padding:1.25rem 1.5rem;margin-bottom:1rem;animation:fadeSlide .3s ease .1s both}
+.explanation .exp-title{font-size:.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+.explanation .exp-text{font-size:.9rem;color:var(--text);line-height:1.7;opacity:.85}
+
+.btn-next{background:var(--accent);color:#fff;border:none;padding:.85rem 2rem;border-radius:.75rem;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .25s;font-family:inherit;display:flex;align-items:center;gap:.5rem;margin:0 auto}
+.btn-next:hover{background:#B07D55;transform:translateY(-1px)}
+
+/* Result screen */
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:1.25rem;padding:3rem;max-width:520px;width:100%;text-align:center;position:relative;overflow:hidden}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--correct),var(--accent),var(--correct))}
+.result-score{font-size:4rem;font-weight:900;line-height:1;margin:.5rem 0}
+.result-score .slash{font-size:2rem;color:var(--muted);font-weight:400}
+.result-pct{font-size:1.1rem;font-weight:600;margin-bottom:1.5rem}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.5rem}
+.r-stat{background:var(--card2);border-radius:.75rem;padding:.85rem .5rem}
+.r-stat .r-num{font-size:1.3rem;font-weight:800}
+.r-stat .r-label{font-size:.65rem;color:var(--muted);margin-top:.15rem;text-transform:uppercase;letter-spacing:.05em}
+.r-stat.green .r-num{color:var(--correct)}
+.r-stat.red .r-num{color:var(--wrong)}
+.r-stat.gray .r-num{color:var(--muted)}
+.result-time{color:var(--muted);font-size:.9rem;margin-bottom:2rem}
+.btn-retry{background:var(--card2);border:1.5px solid var(--border);color:var(--text);padding:.85rem 2rem;border-radius:.75rem;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .25s;font-family:inherit}
+.btn-retry:hover{border-color:var(--accent);background:var(--accent-glow)}
+
+.confetti-piece{position:fixed;z-index:100;pointer-events:none;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(-10vh) rotate(0deg)}100%{opacity:0;transform:translateY(110vh) rotate(720deg)}}
+
+@media(max-width:640px){
+.start-card,.result-card{padding:2rem 1.5rem}
+.start-title{font-size:1.5rem}
+.q-card{padding:1.5rem}
+.q-text{font-size:1rem}
+.opt-btn{padding:.85rem 1rem;font-size:.88rem}
+.stat-grid,.result-stats{gap:.5rem}
+.result-score{font-size:3rem}
+}
+
+@media(prefers-reduced-motion:reduce){
+.ambient .orb{animation:none}
+.q-card,.explanation{animation:none}
+.confetti-piece{animation:none;display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="noise"></div>
+
+<!-- Layar Mulai -->
+<div id="startScreen" class="screen">
+<div class="start-card">
+<div style="font-size:2.5rem;margin-bottom:.5rem"><i class="fas fa-palette" style="color:var(--accent)"></i></div>
+<h1 class="start-title">Latihan Soal Seni Budaya</h1>
+<p class="start-sub">Persiapan Ujian Sekolah 2025/2026 — Bank soal lengkap dengan pembahasan untuk membantu kamu belajar lebih efektif.</p>
+<div class="stat-grid">
+<div class="stat-box"><div class="stat-num">128</div><div class="stat-label">Total Soal</div></div>
+<div class="stat-box"><div class="stat-num">50</div><div class="stat-label">Per Sesi</div></div>
+<div class="stat-box"><div class="stat-num">60</div><div class="stat-label">Menit</div></div>
+</div>
+<button class="btn-start" onclick="startQuiz()"><i class="fas fa-play" style="margin-right:.4rem"></i> Mulai Belajar</button>
+</div>
+</div>
+
+<!-- Layar Kuis -->
+<div id="quizScreen" class="screen hidden">
+<div class="quiz-wrap">
+<div class="quiz-header">
+<div class="timer-bar"><div id="timerFill" class="timer-fill green" style="width:100%"></div></div>
+<div class="quiz-top">
+<div class="timer-text"><i class="fas fa-clock"></i> <span id="timerText">60:00</span></div>
+<div class="progress-text">Soal <span id="currentNum">1</span> dari <span>50</span></div>
+</div>
+</div>
+<div id="questionArea"></div>
+</div>
+</div>
+
+<!-- Layar Hasil -->
+<div id="resultScreen" class="screen hidden">
+<div class="result-card">
+<div id="resultIcon" style="font-size:3rem;margin-bottom:.5rem"></div>
+<div id="resultLabel" style="font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.25rem"></div>
+<div id="resultScore" class="result-score"></div>
+<div id="resultPct" class="result-pct"></div>
+<div class="result-stats">
+<div class="r-stat green"><div class="r-num" id="rCorrect">0</div><div class="r-label">Benar</div></div>
+<div class="r-stat red"><div class="r-num" id="rWrong">0</div><div class="r-label">Salah</div></div>
+<div class="r-stat gray"><div class="r-num" id="rUnanswered">0</div><div class="r-label">Belum Dijawab</div></div>
+</div>
+<div id="resultTime" class="result-time"></div>
+<button class="btn-retry" onclick="resetQuiz()"><i class="fas fa-redo" style="margin-right:.4rem"></i> Ulangi Latihan</button>
+</div>
+</div>
+
+<script>
+// === BANK SOAL (128 soal, soal no.6 dihapus karena referensi gambar) ===
+const BANK = [
+{q:"Salah satu jenis seni ilustrasi adalah karikatur, karikatur bersifat....",o:["Serius","Gembira","Lucu","Sedih","Mengolok-olok/menyindir"],a:4,e:"Karikatur adalah seni menggambar yang melebih-lebihkan ciri fisik objek dengan tujuan menyindir, mengkritik, atau mengolok-olok secara humoris."},
+{q:"Penggambaran dunia fantasi psikologis yang diekspresikan secara luas dengan bahasa visual, biasanya menggambarkan dunia mistik, magis, mimpi, dunia di luar nalar dan bersifat luar akal adalah pengertian dari aliran seni rupa ….",o:["Kubisme","Ekspresionisme","Romantisme","Abstrak","Surealisme"],a:4,e:"Surealisme adalah aliran seni rupa yang menggambarkan dunia bawah sadar, mimpi, fantasi, dan hal-hal di luar nalar logis. Pelopornya antara lain Salvador Dalí dan René Magritte."},
+{q:"Salah satu fungsi seni rupa adalah sebagai....",o:["Media terapi kesehatan","Media pengiring tari","Media pendidikan","Media upacara adat","Media religi"],a:2,e:"Seni rupa berfungsi sebagai media pendidikan, misalnya gambar ilustrasi di buku pelajaran yang membantu siswa memahami materi."},
+{q:"Langkah awal dalam kegiatan mengapresiasi karya seni rupa adalah....",o:["Menalar","Menghargai","Menilai","Menghayati","Mengamati"],a:4,e:"Langkah awal apresiasi seni rupa adalah mengamati, yaitu memperhatikan karya seni secara saksama sebelum melakukan penalaran atau penilaian."},
+{q:"Seni yang berfungsi untuk menjembatani atau menghubungkan antara seni itu sendiri dengan kehidupan nyata manusia adalah salah satu fungsi sebagai....",o:["Komunikasi","Representasi","Impresi","Apresiasi","Ekspresi"],a:1,e:"Fungsi representasi berarti seni mewakili atau merepresentasikan kehidupan nyata, menjembatani karya seni dengan realitas manusia."},
+{q:"Kesan yang diperoleh karena adanya dua unsur yang berlawanan disebut....",o:["Kontras","Proporsi","Irama","Keseimbangan","Harmoni"],a:0,e:"Kontras adalah kesan yang timbul dari perpaduan dua unsur yang berlawanan seperti gelap-terang, besar-kecil, atau warna yang bertolak belakang."},
+{q:"Unsur Seni Rupa yang paling kecil disebut dengan …",o:["Titik","Bentuk","Tekstur","Garis","Bidang"],a:0,e:"Titik adalah unsur seni rupa paling kecil dan dasar. Titik yang digerakkan menjadi garis, garis yang diperluas menjadi bidang, bidang yang diberi ruang menjadi bentuk."},
+{q:"Dibawah ini yang merupakan salah satu unsur warna primer adalah....",o:["Putih","Jingga","Biru","Hijau","Ungu"],a:2,e:"Warna primer (dasar) dalam sistem subtractif (pigmen/cat) adalah merah, kuning, dan biru. Warna-warna lain merupakan campuran dari ketiga warna ini."},
+{q:"Ketika seorang guru memberikan pendapat kepada siswanya tentang kemampuan siswa ketika menyanyi, termasuk dalam apresiasi kritik jenis …",o:["Popular","Jurnalistik","Keilmuwan","Pendidikan","Kreatif"],a:3,e:"Apresiasi kritik pendidikan dilakukan dalam lingkungan pendidikan, bertujuan membina dan mengembangkan kemampuan siswa, bukan untuk dipublikasikan."},
+{q:"Lebih mengenal dan menghargai budaya bangsa sendiri di bidang musik merupakan salah satu dari....",o:["Bentuk apresiasi","Fungsi apresiasi","Tingkatan apresiasi","Jenis apresiasi","Unsur apresiasi"],a:1,e:"Fungsi apresiasi musik antara lain: memperluas wawasan, mengenal budaya bangsa, membina kepribadian, dan menumbuhkan rasa cinta tanah air."},
+{q:"Apresiasi seni dibagi menjadi tiga tingkatan. Apresiasi yang sudah dalam tahap penganalisaan disebut apresiasi....",o:["Kritis","Estetis","Empatik","Komposisi","Analitis"],a:4,e:"Tiga tingkatan apresiasi: empatik (merasakan), estetis (menikmati keindahan), dan analitis (menganalisis unsur-unsur karya secara mendalam)."},
+{q:"Contoh lagu yang menggambarkan perjuangan bangsa Indonesia adalah lagu ....",o:["Rayuan Pulau Kelapa","Desaku","Bunda","Oh Inanikeke","Halo-halo Bandung"],a:4,e:"Halo-halo Bandung merupakan lagu perjuangan yang menceritakan peristiwa Bandung Lautan Api pada tahun 1946 saat pemuda membakar kota Bandung."},
+{q:"Genre musik yang identik dengan alat musik ukulele dan biola adalah musik....",o:["Pop","Dangdut","Keroncong","Blues","Gambus"],a:2,e:"Keroncong adalah genre musik Indonesia yang menggunakan ukulele, biola, gitar, cello, dan kontrabas. Ciri khasnya adalah pola ritme keroncong (sinkopasi)."},
+{q:"Ekspresi yang tepat ketika seseorang menyanyikan lagu Indonesia Raya adalah....",o:["Bersemangat","Cemberut","Menangis","Lincah","Sendu"],a:0,e:"Lagu Indonesia Raya adalah lagu kebangsaan yang harus dinyanyikan dengan ekspresi bersemangat, penuh semangat nasionalisme dan kebanggaan."},
+{q:"Salah satu fungsi ekspresi adalah untuk menyalurkan kesenangan seseorang terhadap musik/lagu adalah fungsi musik sebagai ….",o:["Media penyampai pesan","Media penyampai bakat","Media komunikasi","Media seleksi","Media ekspansi"],a:4,e:"Fungsi musik sebagai media ekspansi berarti musik menjadi sarana untuk mengembangkan dan menyalurkan perasaan serta kesenangan seseorang."},
+{q:"Alat musik yang sumber bunyinya dari alat musik itu sendiri disebut alat musik ....",o:["Chordophone","Idiophone","Membranophone","Elektrophone","Aerophone"],a:1,e:"Idiophone adalah alat musik yang sumber bunyinya berasal dari getaran bahan alat itu sendiri, contoh: triangel, angklung, kolintang."},
+{q:"Nilai estetis gerak mata pada tari Bali dinamakan....",o:["Ngeluh","Ngeseh","Sledet","Ngumbang","Agem"],a:2,e:"Sledet adalah gerakan mata yang cepat dan tajam pada tari Bali, merupakan unsur estetis penting yang memberikan kesan hidup dan ekspresif."},
+{q:"Pemain berusaha mencari informasi gambaran tentang peran dari objek langsung merupakan teknik dasar pelajaran akting teater yang disebut dengan....",o:["Konsentrasi","Laku dramatik","Observasi","Klimaks","Pembangunan watak"],a:2,e:"Observasi adalah teknik akting di mana pemain mengamati langsung objek atau kehidupan nyata untuk mendapatkan gambaran peran yang akurat."},
+{q:"Manusia dalam kehidupannya perlu bersosialisasi dalam berbagai bidang untuk dapat memenuhi kebutuhan seperti sandang, pangan, maupun papan, sehingga dalam sistem budaya hal tersebut diklasifikasikan sebagai bagian dari....",o:["Sistem religi","Sistem pengetahuan","Sistem organisasi sosial","Sistem teknologi dan peralatan","Sistem mata pencaharian hidup"],a:4,e:"Sistem mata pencaharian hidup mencakup segala usaha manusia untuk memenuhi kebutuhan hidup seperti sandang, pangan, dan papan."},
+{q:"Teater tradisional dengan ciri menggunakan bahasa dari Jawa Tengah dan iringan musik gamelan yaitu....",o:["Lenong","Kethoprak","Randai","Sanghyang","Ludruk"],a:1,e:"Kethoprak adalah teater tradisional dari Jawa Tengah yang menggunakan bahasa Jawa dan iringan gamelan, menceritakan kisah sejarah atau kehidupan rakyat."},
+{q:"Tari Bedhaya Ketawang termasuk dalam jenis tari…",o:["Rakyat","Kontemporer","Klasik","Kreasi","Modern"],a:2,e:"Tari Bedhaya Ketawang adalah tari klasik istana (keraton) Surakarta yang ditarikan oleh 9 penari perempuan, memiliki aturan baku dan sakral."},
+{q:"Seni pertunjukan yang memiliki unsur lakon, tokoh, sutradara, tempat, unsur pendukung dan penonton, adalah pengertian dari seni....",o:["Seni Rupa","Seni Musik","Seni Teater","Seni Murni","Seni Tari"],a:2,e:"Seni teater adalah seni pertunjukan yang melibatkan lakon (cerita), tokoh (pemeran), sutradara, tempat pertunjukan, unsur pendukung (tata lampu, suara, dll.), dan penonton."},
+{q:"Aliran seni rupa yang memuat beberapa sudut pandang dari suatu objek atau figur dalam satu gambar yang sama, sehingga menghasilkan lukisan yang terfragmentasi dan terdeformasi. Aliran ini juga seakan memecah gambar melalui penyederhanaan objek hingga menyerupai bentuk geometris adalah.....",o:["Kubisme","Ekspresionisme","Surealisme","Naturalisme","Romantisme"],a:0,e:"Kubisme dipelopori oleh Pablo Picasso dan Georges Braque. Ciri khasnya adalah memecah objek menjadi bentuk-bentuk geometris dan menampilkan beberapa sudut pandang sekaligus."},
+{q:"Pernyataan dibawah ini yang salah tentang struktur cabang cabang seni adalah....",o:["Baca puisi merupakan cabang dari seni sastra, seni sastra adalah cabang dari seni audio dan seni audio adalah cabang dari seni","Ansambel merupakan cabang dari seni musik, seni musik adalah cabang dari seni audio dan seni audio adalah cabang dari seni","Gambar merupakan cabang dari seni rupa, seni rupa adalah cabang dari seni rupa dua dimensi dan seni dua dimensi adalah cabang dari seni mewujudkan sistem kehidupan tanpa kelas sosial","Patung merupakan cabang dari seni rupa, seni rupa adalah cabang dari seni rupa tiga dimensi dan seni tiga dimensi adalah cabang dari seni","Opera merupakan cabang dari seni tari, seni tari merupakan cabang dari seni audio visual dan seni audio visual merupakan cabang dari seni"],a:2,e:"Pernyataan C jelas salah karena frasa 'mewujudkan sistem kehidupan tanpa kelas sosial' tidak ada hubungannya dengan hierarki cabang seni rupa dua dimensi."},
+{q:"Dibawah ini tiga unsur pokok dalam seni musik, yaitu....",o:["Melodi, ritme, tempo","Ritme, harmoni, melodi","Tempo, melodi, harmoni","Ritme, melodi, posisi bernyanyi","Harmoni, dinamika, tempo"],a:1,e:"Tiga unsur pokok musik adalah melodi (nada berurutan), ritme (ketukan/pola waktu), dan harmoni (perpaduan nada yang bersenandung secara bersamaan)."},
+{q:"Bagian/segmen dari suatu baris melodi, yang menunjukkan jumlah ketukan dalam bagian tersebut, disebut....",o:["Irama","Melodi","Harmoni","Tangga nada","Birama"],a:4,e:"Birama adalah satuan ukur dalam musik yang menunjukkan jumlah ketukan per bar. Misalnya birama 4/4 berarti 4 ketukan per bar dengan nilai tiap ketukan 1/4."},
+{q:"Jika kita menyimak perkembangan drama, film dan teater saat ini kita akan mudah mengakses tontonan baik yang bernilai positif maupun negatif, sebagai generasi penerus bangsa sikap yang seharusnya ditunjukan yaitu....",o:["Mengakses semua pertunjukan tanpa terkecuali","Memilih pertunjukan dari luar negri","Selektif memilih tontonan yang berdampak positif","Mengkoleksi video teater tradisional","Aktif membuat video film pendek"],a:2,e:"Sebagai generasi penerus bangsa, sikap yang tepat adalah selektif dalam memilih tontonan yang bernilai positif dan mendukung pembentukan karakter."},
+{q:"Pementasan Opera van Java dalam peringatan Sumpah Pemuda minggu lalu, bertema kearifan lokal Jawa Tengah. Penataan panggung dengan konsep kultur Jawa tampak jelas terlihat dari ornament batik Pekalongan bernuansa flora dan fauna. Panggung tampak teduh dengan pencahayaan yang minimal khas pedesaan terdapat, 'sentir' atau 'teplok' yang unik. Penempatan gamelan disisi kanan panggung menambah ciri khas Jawa Tengah sangat jelas. Dari teks diatas unsur pertunjukan yang ditonjolkan adalah….",o:["Tata panggung dan lighting","Tata busana dan tata rias","Tata rias dan akting","Tata Suara dan lighting","Alur dan tata suara"],a:0,e:"Teks dominan membahas penataan panggung (ornamen batik, penempatan gamelan) dan pencahayaan/lighting (penerangan minimal khas pedesaan, sentiment/teplok)."},
+{q:"Teater merupakan gabungan dari berbagai unsur seni yang memiliki fungsi, berikut fungsi teater rakyat, kecuali....",o:["Sarana hiburan","Mendukung pemilihan pemimpin","Pelengkap upacara adat","Pengingat kepahlawanan nenek moyang","Pengusir roh jahat, mendatangkan roh pelindung"],a:1,e:"Mendukung pemilihan pemimpin bukan merupakan fungsi teater rakyat. Fungsi teater rakyat meliputi hiburan, upacara adat, pengingat sejarah, dan fungsi ritual."},
+{q:"Penonton teater seringkali merasa mengalami pencerahan setelah menonton pertunjukan teater. Pertunjukan tersebut sering memberikan nilai-nilai informasi tentang kehidupan sosial, spiritual, moral dan pengetahuan lain. Nilai-nilai apakah yang diungkapkan dalam pertunjukan teater tersebut....",o:["Nilai emosional","Nilai visual","Nilai Intelektual","Nilai verbal","Nilai auditif"],a:2,e:"Nilai intelektual adalah nilai yang memberikan pencerahan, informasi, dan pengetahuan kepada penonton sehingga menambah wawasan dan pemahaman."},
+{q:"Secara universal orang menyebut seni pada hasil karyanya, meskipun memiliki sifat merusak, padahal seni adalah bagian dari budaya yang memiliki makna dasar kebaikan. Adapun hasil karya yang dianggap seni yang bersifat merusak adalah…",o:["Body painting","Lukisan","Film","Tatto permanen","Henna"],a:3,e:"Tatto permanen bersifat merusak karena dilakukan dengan menindik kulit dan memasukkan tinta secara permanen, berbeda dengan henna yang bersifat sementara dan tidak merusak kulit."},
+{q:"Seorang apresiator melakukan kegiatan dengan cara mengklarifikasi dan dilanjutkan dengan mendeskripsikan, menjelaskan, menganalisis serta menyimpulkan hasil pengamatannya. Proses yang dilakukan itu termasuk dalam apresiasi bentuk….",o:["Empatik","Estetik","Kritik","Empatik dan estetik","Estetik dan kritik"],a:2,e:"Apresiasi kritik melibatkan proses mengklarifikasi, mendeskripsikan, menganalisis, dan menyimpulkan suatu karya seni secara rasional dan objektif."},
+{q:"Dalam apresiasi estetis karya seni, aspek yang di nilai adalah….",o:["Pengamatan dan tangkapan indrawi","Pengamatan dan penghayatan yang mendalam","Penghayatan dan tangkapan indrawi","Pengamatan dan analisis","Analisis dan tangkapan indrawi"],a:1,e:"Apresiasi estetis menekankan pengamatan yang disertai penghayatan mendalam terhadap keindahan karya seni, bukan sekadar melihat tetapi juga merasakan."},
+{q:"Ada seorang pelukis yang begitu mahir dalam mengekspresikan keindahan alam, bahkan hampir sama persis dengan obyek yang di lukis. Pernyataan berikut ini yang tepat untuk perbandingan antara keindahan seni buatan dengan seni alami adalah…",o:["Manusia hanya bisa meniru keindahan ciptaan Tuhan, seindah apapun tiruan itu, tidak seindah ciptaan Tuhan","Tidak bisa dibandingkan antara keindahan alami dengan buatan manusia","Karya manusia yang begitu indah tetap kita syukuri dengan selalu menghargai karya orang lain","Alam raya ini begitu harmonis, indah dan teratur karena alam ini karya Tuhan Yang Maha Mencipta","Kemampuan seorang pelukis dalam memadu warna akan bisa mendekati obyek"],a:0,e:"Seindah apapun hasil tiruan manusia terhadap alam, tetap tidak akan menyamai keindahan ciptaan Tuhan yang sempurna. Ini menunjukkan batas kemampuan manusia."},
+{q:"Pada awalnya seseorang tidak suka dengan alunan irama dangdut. Tetapi karena dia sering mendengarkan, akhirnya lama-lama menjadi suka dan bahkan bisa menikmati sekali. Peristiwa tersebut bisa diklasifikasikan dalam konsep sifat keindahan yaitu….",o:["Keindahan itu wajar","Keindahan itu kebenaran","Keindahan itu kebiasaan","Keindahan itu universal","Keindahan itu punya daya tarik"],a:2,e:"Keindahan itu kebiasaan berarti rasa suka terhadap sesuatu dapat tumbuh karena terbiasa mendengarkan/melihatnya berulang-ulang."},
+{q:"Menurut R.S. Stites, karya seni memiliki tiga nilai, antara lain nilai kisah. Berikut ini merupakan kegiatan seni yang menggambarkan konsep seni dari aspek nilai kisah, yaitu....",o:["Pentas lagu-lagu religi","Lomba melukis","Latihan menyanyi","Pameran lukisan dengan nilai jual tertentu","Latihan menari"],a:0,e:"Nilai kisah menurut Stites adalah nilai narasi/cerita yang terkandung dalam karya seni. Pentas lagu religi mengandung kisah-kisah keagamaan yang dinyanyikan."},
+{q:"Dibawah ini pengertian seni menurut Akhdiat Kartamiharja, yaitu…",o:["Seni adalah hasil tiruan alam","Seni adalah kegiatan psikis manusia yang merefleksi kenyataan","Seni adalah buatan manusia untuk menimbulkan efek-efek psikologis atas manusia lain yang melihatnya","Seni adalah segala perbuatan manusia yang timbul dari perasaannya yang bersifat indah, hingga dapat menggerakkan jiwa dan perasaan manusia","Seni merupakan segala sesuatu yang dilakukan orang bukan atas dorongan kebutuhan pokoknya, melainkan semata-mata karena kehendak akan kemewahan, kenikmatan ataupun karena kebutuhan spiritual"],a:3,e:"Akhdiat Kartamiharja mendefinisikan seni sebagai perbuatan manusia yang timbul dari perasaan yang bersifat indah dan mampu menggerakkan jiwa serta perasaan orang lain."},
+{q:"Dilihat dari sejarah perkembangan budaya nusantara sangatlah kompleks. Ditinjau dari keanekaragaman corak budaya yang mempengaruhi perkembangan budaya dengan bangsa lain dapat disimpulkan bahwa...",o:["Budaya nusantara sangat kecil dipengaruhi oleh bangsa lain","Tidak ada budaya murni dari nusantara","Sebagian besar budaya nusantara tetap dipengaruhi oleh bangsa lain walaupun dengan banyak kreasi","Budaya nusantara tumbuh murni tanpa pengaruh bangsa lain","Di dunia ini tidak ada budaya murni karena budaya selalu berkembang dengan adanya interaksi berbagai bangsa"],a:4,e:"Tidak ada budaya yang benar-benar murni karena budaya selalu berkembang melalui interaksi, akulturasi, dan kontak antar bangsa sepanjang sejarah."},
+{q:"Hasil karya seni rupa yang disampaikan melalui media tiga dimensi adalah….",o:["Lukisan","Patung","Relief","Karikatur","Komik"],a:1,e:"Patung adalah karya seni rupa tiga dimensi yang memiliki panjang, lebar, dan tinggi/volume, dapat dilihat dari berbagai sisi."},
+{q:"Media utama seni rupa adalah...",o:["Warna","Gerak","Jiwa","Raga","Keseimbangan"],a:0,e:"Warna merupakan media utama dalam seni rupa karena menjadi unsur visual paling menonjol yang digunakan untuk menciptakan kesan dan ekspresi."},
+{q:"Di bawah ini yang bukan merupakan unsur-unsur kebudayaan adalah...",o:["Ilmu keardaerahan","Bahasa","Sistem kepercayaan","Kesenian","Ilmu pendidikan"],a:0,e:"Menurut Koentjaraningrat, unsur kebudayaan meliputi: bahasa, sistem pengetahuan, sistem religi, kesenian, dll. Ilmu keardaerahan bukan merupakan unsur kebudayaan standar."},
+{q:"Kebudayaan dapat dipelajari, kebudayaan dapat diwariskan, kebudayaan dapat berubah. Pernyataan tersebut merupakan...",o:["Wujud kebudayaan","Fungsi kebudayaan","Nilai-nilai budaya","Ciri-ciri kebudayaan","Contoh kebudayaan Indonesia"],a:3,e:"Ciri-ciri kebudayaan antara lain: dapat dipelajari, diwariskan, berubah, bersifat adaptif, dan dimiliki bersama oleh suatu kelompok masyarakat."},
+{q:"Nilai-nilai yang dipelajari oleh masyarakat sejak kecil, sulit digoyahkan dan menghasilkan gagasan dikemudian hari adalah pengertian....",o:["Sistem kebudayaan","Nilai budaya","Sistem sosial","Kebudayaan fisik","Fungsi budaya"],a:1,e:"Nilai budaya adalah nilai-nilai yang tertanam dalam masyarakat sejak kecil, bersifat mendasar, sulit berubah, dan menjadi pedoman dalam bertindak dan berpikir."},
+{q:"Pada dasarnya kebudayaan berfungsi untuk...",o:["Menjerumuskan masyarakat","Memecah belah masyarakat","Mempertegas identitas kelompok masyarakat","Mengatur dan menyatukan masyarakat","Menyatukan kepercayaan masyarakat"],a:3,e:"Fungsi utama kebudayaan adalah sebagai pengatur kehidupan masyarakat dan menyatukan anggota masyarakat dalam satu kesatuan yang harmonis."},
+{q:"Hasil karya seni yang mengutamakan unsur kegunaan tanpa meninggalkan unsur keindahan adalah....",o:["Seni murni","Seni terapan","Seni rupa","Seni tari","Seni lukis"],a:1,e:"Seni terapan (applied art) mengutamakan fungsi kegunaan/praktis namun tetap memperhatikan aspek keindahan, contoh: keramik, batik, furnitur."},
+{q:"Hasil karya seni yang lebih mengutamakan unsur keindahan dibandingkan kegunaan adalah...",o:["Seni murni","Seni terapan","Seni kriya","Seni suara","Seni lukis"],a:0,e:"Seni murni (fine art) mengutamakan keindahan dan ekspresi seniman tanpa memikirkan fungsi praktis, contoh: lukisan pajangan, patung dekoratif."},
+{q:"Teknik melukis dengan menggunakan cat air dengan sapuan warna tipis adalah...",o:["Arsir","Spray","Tempra","Pointlis","Aquarel"],a:4,e:"Aquarel (cat air) adalah teknik melukis menggunakan cat air yang diaplikasikan dengan sapuan tipis dan transparan, memanfaatkan warna putih kertas sebagai cahaya."},
+{q:"Manusia akan sulit untuk memenuhi kebutuhan hidupnya apabila tidak ada salah satu unsur budaya, yakni...",o:["Sistem Ekonomi","Kesenian","Teknologi","Sistem kepercayaan","Sistem masyarakat"],a:0,e:"Sistem ekonomi mengatur bagaimana manusia memenuhi kebutuhan hidupnya (sandang, pangan, papan). Tanpa sistem ekonomi, pemenuhan kebutuhan akan terganggu."},
+{q:"Budaya berkaitan erat dengan...",o:["Ekspresi manusia","Masyarakat","Norma manusia","Spiritualitas","Kesenian"],a:1,e:"Budaya selalu berkaitan erat dengan masyarakat karena budaya lahir, berkembang, dan diwariskan dalam kehidupan bermasyarakat."},
+{q:"Tujuan utama dari orang menciptakan seni rupa murni adalah...",o:["Untuk menunjang kebutuhan hidup","Mewujudkan rasa estetiknya","Meningkatkan harga jualnya","Dijual kepada orang yang membutuhkan","Sebagai pengisi waktu luang"],a:1,e:"Seni rupa murni diciptakan terutama untuk mewujudkan rasa estetika dan ekspresi jiwa seniman, bukan untuk kegunaan praktis atau komersial."},
+{q:"Dibawah ini bentuk kesenian dari Jawa Timur adalah...",o:["Lenong","Makyong","Kethoprak","Srandul","Ludruk"],a:4,e:"Ludruk adalah kesenian teater rakyat asli Jawa Timur yang menggunakan bahasa Jawa dialek Surabaya dan dilengkapi iringan gamelan."},
+{q:"Kegiatan manusia bertujuan mengkomunikasikan pengalaman batinnya kepada orang lain, serta diwujudkan dalam tata susunan yang indah dan menarik serta menimbulkan kesan menyenangkan bagi yang menghayatinya, pernyataan berikut merupakan pengertian...",o:["Budaya","Seni","Artistik","Keindahan","Komunikasi"],a:1,e:"Pengertian seni menurut beberapa ahli adalah kegiatan manusia yang mengkomunikasikan pengalaman batin melalui medium yang indah dan menarik."},
+{q:"Seni musik, seni sastra, dan seni suara merupakan bentuk seni...",o:["Visual","Audio visual","Grafis","Audio","Kriya"],a:3,e:"Seni audio adalah seni yang dinikmati melalui indra pendengaran, meliputi seni musik, seni sastra (sastra lisan), dan seni suara."},
+{q:"Seni audio visual adalah……",o:["Karya seni yang dapat dinikmati melalui indra pendengaran","Karya seni yang dapat ditangkap melalui indra peraba","Karya seni yang dapat ditangkap melalui indra penglihatan dan pendengaran","Karya seni yang dapat dinikmati melalui indra penglihatan/mata","Karya seni yang dapat dinikmati melalui indra penciuman"],a:2,e:"Seni audio visual adalah karya seni yang memerlukan dua indra sekaligus: penglihatan dan pendengaran, contoh: seni tari, drama, film, opera."},
+{q:"Contoh dari seni audio visual adalah, kecuali....",o:["Seni tari","Seni Musik","Seni Rupa","Seni Drama","Opera"],a:2,e:"Seni rupa hanya dinikmati melalui indra penglihatan (visual), sehingga bukan termasuk seni audio visual. Sedangkan tari, drama, dan opera melibatkan gerak dan suara."},
+{q:"Teknik melukis dengan menggunakan titik-titik untuk menghasilkan lukisan yang menawan disebut...",o:["Spray","Aquarel","Arsir","Tempra","Pointilis"],a:4,e:"Pointilis adalah teknik melukis yang menggunakan titik-titik warna kecil yang berdekatan. Dilihat dari jauh, titik-titik tersebut akan bercampur secara optis membentuk gambar."},
+{q:"Bentuk seni yang diwariskan secara turun-temurun serta memiliki aturan/pola bentuk yang sama ketika diadaptasi oleh generasi berikutnya adalah pengertian dari....",o:["Seni tradisional","Seni klasik","Seni kontemporer","Seni modern","Seni post modern"],a:0,e:"Seni tradisional adalah seni yang diwariskan turun-temurun dengan aturan dan pola baku yang tetap dipertahankan oleh generasi penerus."},
+{q:"Tempat untuk menyiapkan cat sebelum diaplikasikan ke kanvas disebut...",o:["Kuas","Palet","Cat","Easel","Wadah"],a:1,e:"Palet adalah papan datar (biasanya dari kayu atau plastik) yang digunakan untuk mencampur dan menyiapkan warna cat sebelum diaplikasikan ke kanvas."},
+{q:"Pertunjukan gamelan, angklung, wayang, gambar ilustrasi pada buku pelajaran adalah contoh dari fungsi seni sebagai......",o:["Pendidikan","Hiburan","Kesehatan/terapi","Komunikasi","Artistik"],a:0,e:"Gamelan, angklung, wayang, dan gambar ilustrasi buku pelajaran merupakan contoh fungsi seni sebagai media pendidikan yang membantu proses pembelajaran."},
+{q:"Seni sebagai sarana melepas kejenuhan, dan mengurangi kesedihan. Hal ini menandakan bahwa seni dapat berfungsi sebagai...",o:["Hiburan/rekreasi","Komunikasi","Kesehatan/terapi","Pendidikan","Religi"],a:0,e:"Fungsi hiburan/rekreasi berarti seni digunakan sebagai sarana untuk menyegarkan pikiran, melepas kejenuhan, dan mengurangi kesedihan."},
+{q:"Sebutan untuk papan yang digunakan untuk menjepit kanvas adalah...",o:["Jepitan","Papan penyangga","Easel","Kuas","Palet"],a:2,e:"Easel adalah easel/stand kayu yang digunakan untuk menjepit dan menopang kanvas saat proses melukis."},
+{q:"Cairan yang dibuat khusus untuk melukis, membuat kaligrafi, dan membuat karya tulis disebut....",o:["Tiner","Cat/tinta","Kuas","Palet","Akrilik"],a:1,e:"Cat/tinta adalah cairan berpigmen yang digunakan untuk melukis, menggambar, atau membuat kaligrafi di atas media tertentu."},
+{q:"Estetika adalah...",o:["Keindahan","Kekaguman","Kehalusan","Keseimbangan","Kesempurnaan"],a:0,e:"Estetika berasal dari bahasa Yunani 'aisthetikos' yang berarti persepsi indrawi. Estetika adalah ilmu yang mempelajari keindahan dan prinsip-prinsipnya."},
+{q:"Dalam menilai keindahan sebuah karya seni, diperlukan adanya penilaian objektif dan penilaian subjektif. Penilaian subjektif adalah...",o:["Berdasarkan ciri-ciri fisik karya tersebut","Berdasarkan unsur-unsur seninya","Berdasarkan pengetahuan orang yang melihatnya","Berdasarkan selera orang yang melihatnya","Berdasarkan harga karya seni tersebut"],a:3,e:"Penilaian subjektif bergantung pada selera, perasaan, dan preferensi pribadi penilai, sehingga bisa berbeda-beda antar individu."},
+{q:"Hasil karya seni yang dapat dinikmati oleh indra penglihatan dan dapat dirasakan melalui indra peraba adalah pengertian dari ……",o:["Seni rupa","Seni ukir","Seni batik","Seni kriya","Seni musik"],a:0,e:"Seni rupa adalah karya seni yang dapat dinikmati melalui indra penglihatan (visual) dan indra peraba (taktil), mencakup seni 2D dan 3D."},
+{q:"Di bawah ini seni yang dapat digunakan sebagai sarana untuk melepas kejenuhan atau mengurangi kesedihan adalah …",o:["Film, drama, komedi","Lukisan, gambar, desain","Patung, seni lukis, handycraft","Komedi, patung, gambar","Foto, film, lukisan"],a:0,e:"Film, drama, dan komedi secara langsung dapat menghibur dan melepas kejenuhan karena bersifat pertunjukan yang mengundang tawa dan relaksasi."},
+{q:"Kaligrafi, arsitektur tempat ibadah, busana keagamaan merupakan contoh seni sebagai sarana …",o:["Komunikasi","Terapi","Edukasi","Hiburan","Religi"],a:4,e:"Kaligrafi, arsitektur tempat ibadah, dan busana keagamaan adalah contoh seni yang berfungsi untuk mendukung kegiatan keagamaan/religi."},
+{q:"Seni rupa murni (pure art atau fine art) adalah ……",o:["Karya seni rupa yang dibuat untuk fungsi praktis","Karya seni yang dibuat untuk penikmatan semata dan merupakan hasil ekspresi senimannya","Karya seni rupa yang digunakan pada bidang datar","Karya seni yang memiliki ukuran panjang, lebar, tinggi","Karya seni berupa patung, lukisan"],a:1,e:"Seni rupa murni (fine art) adalah karya yang dibuat semata-mata untuk penikmatan keindahan dan merupakan wujud ekspresi jiwa seniman, tanpa fungsi praktis."},
+{q:"Mendirikan sanggar seni, membuka les melukis, les vokal, tampil di acara hajatan/café dan menjual DVD seni merupakan contoh fungsi seni sebagai……",o:["Sarana hiburan","Sarana pendidikan","Sarana Komersial","Sarana pengembangan bakat","Sarana komunikasi"],a:2,e:"Kegiatan tersebut menunjukkan fungsi seni sebagai sarana komersial karena menghasilkan uang/keuntungan ekonomi dari karya seni."},
+{q:"Karya seni rupa yang diterapkan pada bidang datar, seperti gambar, lukisan, desain, dan sejenisnya adalah pengertian dari karya seni rupa ……",o:["Terapan","Kriya","Batik","Murni","Abstrak"],a:3,e:"Seni rupa murni bidang datar (2D) meliputi karya-karya seperti gambar, lukisan, dan desain yang diterapkan pada permukaan datar."},
+{q:"Warna primer meliputi……",o:["Merah, kuning, hijau","Merah, biru, orange","Merah, hijau, ungu","Merah, biru, kuning","Merah, putih, hitam"],a:3,e:"Warna primer (warna dasar) dalam sistem pigmen adalah merah, biru, dan kuning. Ketiga warna ini tidak bisa dibuat dari campuran warna lain."},
+{q:"Seni dapat digunakan untuk mengkomunikasikan sesuatu pesan, kritik, kebijakan, gagasan dan produk kepada orang banyak merupakan fungsi seni sebagai sarana...",o:["Ritual","Edukasi","Komunikasi","Religi","Hiburan"],a:2,e:"Fungsi seni sebagai sarana komunikasi berarti seni digunakan untuk menyampaikan pesan, kritik, gagasan, atau informasi kepada masyarakat luas."},
+{q:"Unsur yang mendasar dan paling penting dalam pembuatan karya seni rupa adalah ……",o:["Garis","Warna","Bentuk","Titik","Tekstur"],a:3,e:"Titik adalah unsur paling mendasar dalam seni rupa. Titik merupakan awal dari semua unsur lain — garis, bidang, dan bentuk semua berasal dari titik."},
+{q:"Dibawah ini adalah macam-macam teknik melukis, kecuali……",o:["Teknik pointilis","Teknik aquarel","Teknik arsir","Teknik plakat","Teknik ukir"],a:4,e:"Teknik ukir adalah teknik dalam seni rupa 3D (memahat/mengukir), bukan teknik melukis. Teknik melukis antara lain: pointilis, aquarel, arsir, plakat, spray, dll."},
+{q:"Pakaian adalah salah satu contoh karya seni rupa……",o:["Murni","Kriya","Klasik","Terapan","Modern"],a:3,e:"Pakaian merupakan contoh seni rupa terapan karena memiliki fungsi praktis (melindungi tubuh) sekaligus memperhatikan aspek keindahan (desain, warna, motif)."},
+{q:"Bahan utama yang dipakai dalam pembuatan gerabah adalah…",o:["Keramik","Tanah liat","Kain","Logam","Enceng gondok"],a:1,e:"Tanah liat adalah bahan utama pembuatan gerabah karena bersifat lentur saat basah dan menjadi keras saat dibakar pada suhu tinggi."},
+{q:"Alat yang digunakan untuk membubuhkan lilin pada permukaan kain saat membatik adalah…",o:["Canting","Pisau palet","Gawangan","Kuas","Easel"],a:0,e:"Canting adalah alat tradisional membatik yang terbuat dari tembaga berbentuk seperti teko kecil, digunakan untuk mengambil lilin panas dan membubuhkannya pada kain."},
+{q:"Alat yang digunakan untuk mengoleskan cat pada kanvas adalah…",o:["Pisau palet","Cat/tinta","Palet","Kanvas","Kuas"],a:4,e:"Kuas adalah alat utama untuk mengaplikasikan cat ke permukaan kanvas. Terbuat dari bulu hewan atau sintetis yang diikat pada gagang kayu/plastik."},
+{q:"Cat yang menggunakan pelarut air untuk melarutkan pigmen warna yang ada di dalamnya adalah….",o:["Cat air","Cat poster","Cat akrilik","Cat minyak","Cat tekstil"],a:0,e:"Cat air (watercolor) menggunakan air sebagai pelarut pigmennya. Cat ini bersifat transparan dan memanfaatkan warna putih kertas sebagai cahaya."},
+{q:"Contoh dari karya seni tiga dimensi yaitu......",o:["Lukisan","Desain","Gerabah","Kaligrafi","Foto"],a:2,e:"Gerabah memiliki dimensi panjang, lebar, dan tinggi/volume sehingga termasuk karya seni rupa tiga dimensi. Sedangkan lukisan, desain, kaligrafi, dan foto adalah 2D."},
+{q:"Nilai kisah yang terdapat dalam sebuah karya seni memiliki makna...",o:["Seni yang memiliki nilai ekonomi, yang berkaitan dengan mata uang","Seni yang memiliki nilai dalam dirinya sendiri /nilai intrinsik","Seni yang menimbulkan perasaan bahagia","Seni yang memiliki nilai ideal, yang tercermin dalam nilai religius, moral, dan historis","Seni yang digunakan sebagai media pendidikan"],a:3,e:"Nilai kisah menurut R.S. Stites adalah nilai ideal yang tercermin dalam nilai religius, moral, dan historis yang terkandung dalam cerita/kisah suatu karya seni."},
+{q:"Suatu pertunjukan karya seni atau produk menarik lainnya yang diadakan di galeri seni adalah...",o:["Pertunjukan","Bazar","Pameran","Pergelaran","Pentas seni"],a:2,e:"Pameran adalah kegiatan mempertunjukkan karya seni atau produk di galeri, museum, atau ruang publik agar dapat dilihat dan dinikmati oleh masyarakat."},
+{q:"Bahan yang dipakai untuk membuat motif pada kain batik adalah ...",o:["Canting","Kain","Lilin","Wajan","Kompor"],a:2,e:"Lilin (malam) adalah bahan utama untuk membuat motif pada kain batik. Lilin berfungsi sebagai penutup (resist) sehingga warna tidak tembus pada bagian yang dililini."},
+{q:"Bagaimana cara membuat kerajinan dari bahan daun lontar, enceng gondok, dan rotan …",o:["Dibentuk","Dilukis","Dipahat","Dianyam","Digunting"],a:3,e:"Daun lontar, enceng gondok, dan rotan dibuat menjadi kerajinan dengan teknik anyam, yaitu menginterlock (menganyam) lembaran atau helai bahan tersebut."},
+{q:"Bentuk seni pertunjukan dari Jawa Timur disebut…",o:["Jathilan","Lenong","Kethoprak","Gedrug","Ludruk"],a:4,e:"Ludruk adalah kesenian teater tradisional asli Jawa Timur yang menggunakan bahasa Jawa dialek Arekan (Surabaya dan sekitarnya)."},
+{q:"Bahan paling sederhana yang dapat digunakan untuk membuat rak buku adalah…",o:["Kardus","Kayu","Aluminium","Besi","Fiber"],a:0,e:"Kardus adalah bahan paling sederhana dan mudah didapat untuk membuat rak buku sederhana, cukup dengan melipat dan merekatkan."},
+{q:"Alat yang digunakan untuk membuat rak buku adalah, kecuali....",o:["Gunting","Penggaris","Lem","Kuas","Selotip/isolasi"],a:3,e:"Kuas adalah alat untuk melukis/mengecat, bukan alat untuk membuat rak buku dari kardus. Alat yang dibutuhkan: gunting, penggaris, lem, dan selotip."},
+{q:"Sesuatu yang mendatangkan rasa senang bagi orang yang melihatnya adalah pengertian dari...",o:["Keindahan","Kebersihan","Konsep seni","Seni rupa","Kebudayaan"],a:0,e:"Keindahan adalah sesuatu yang mendatangkan rasa senang, kepuasan, dan kenikmatan bagi orang yang melihat atau menghayatinya."},
+{q:"Karya seni yang dapat dilihat dari satu arah dan memiliki ukuran panjang dan lebar adalah...",o:["Seni 2 dimensi","Seni 3 dimensi","Seni terapan","Seni murni","Seni rupa"],a:0,e:"Seni 2 dimensi adalah karya seni yang hanya memiliki ukuran panjang dan lebar, dilihat dari satu arah (satu bidang datar), contoh: lukisan, gambar, foto."},
+{q:"Karya seni 3 dimensi memiliki ukuran...",o:["Lebar","Panjang","Panjang dan lebar","Panjang, lebar, dan bervolume","Volume"],a:3,e:"Seni 3 dimensi memiliki tiga ukuran yaitu panjang, lebar, dan tinggi/volume sehingga dapat dilihat dari berbagai arah."},
+{q:"Keindahan adalah sesuatu yang mendatangkan rasa senang bagi yang melihatnya merupakan pengertian keindahan menurut…",o:["Alexander Baumgarten","Leo Tolstoy","Soedarsono","Ki Hajar Dewantara","Guruh Soekarno Putra"],a:1,e:"Leo Tolstoy mendefinisikan keindahan sebagai sesuatu yang mendatangkan rasa senang bagi yang melihatnya. Definisi ini bersifat subjektif."},
+{q:"Contoh seni rupa murni (pure art) adalah......",o:["Gerabah","Anyaman","Batik","Pajangan","Kerajinan keramik"],a:3,e:"Pajangan (lukisan/patung dekoratif) merupakan contoh seni rupa murni karena dibuat semata-mata untuk dinikmati keindahannya tanpa fungsi praktis."},
+{q:"Fungsi alat dibawah ini adalah…",o:["Untuk menghilangkan sisa cat","Untuk menebalkan cat","Untuk mengaplikasikan cat","Untuk membersihkan kanvas","Untuk menorehkan dan meratakan cat"],a:4,e:"Pisau palet berfungsi untuk menorehkan dan meratakan cat pada kanvas, mencampur warna di atas palet, serta menciptakan efek tekstur tertentu."},
+{q:"Kesan dimensi dalam unsur seni rupa disebut dengan...",o:["Tekstur","Ruang","Gelap terang","Warna","Garis"],a:1,e:"Ruang adalah unsur seni rupa yang menimbulkan kesan dimensi (dalam, luas, sempit, jauh, dekat) pada sebuah karya."},
+{q:"Warna merah, dicampur warna kuning menghasilkan warna...",o:["Ungu","Hijau","Merah muda","Coklat","Orange"],a:4,e:"Pencampuran warna merah dan kuning menghasilkan warna orange (jingga) dalam sistem warna subtractif (pigmen)."},
+{q:"Warna hijau adalah hasil percampuran dari warna......",o:["Merah dan kuning","Kuning dan biru","Merah dan biru","Biru dan orange","Ungu dan merah"],a:1,e:"Hijau merupakan warna sekunder yang dihasilkan dari pencampuran warna primer kuning dan biru."},
+{q:"Perbedaan intensitas cahaya yang jatuh pada permukaan benda adalah pengertian....",o:["Tekstur","Warna","Ruang","Gelap terang","Bentuk"],a:3,e:"Gelap terang (chiaroscuro) adalah perbedaan intensitas cahaya yang mengenai permukaan benda, menciptakan kesan tiga dimensi pada karya 2D."},
+{q:"Apakah perbedaan bidang dan bentuk...",o:["Bidang cenderung datar, bentuk cenderung menonjol","Bidang cenderung pipih, bentuk cenderung bergelombang","Bidang cenderung pipih, bentuk cenderung bervolume","Bidang cenderung datar, bentuk cenderung bergelombang","Bidang cenderung bervolume, bentuk cenderung pipih"],a:2,e:"Bidang bersifat pipih/datar (hanya panjang dan lebar), sedangkan bentuk memiliki volume (panjang, lebar, dan tinggi) sehingga menempati ruang."},
+{q:"Karya seni yang dibuat untuk memenuhi kebutuhan keindahan saja adalah pengertian fungsi ...",o:["Pakai","Terapan","Hias","Guna","Rekreasi"],a:2,e:"Fungsi hias berarti karya seni dibuat semata-mata untuk memenuhi kebutuhan keindahan, tanpa mempertimbangkan fungsi praktis."},
+{q:"Material habis pakai yang digunakan untuk mewujudkan karya seni rupa adalah arti...",o:["Unsur","Fungsi","Teknik","Alat","Bahan"],a:4,e:"Bahan adalah material habis pakai yang digunakan untuk mewujudkan karya seni rupa, seperti cat, kanvas, tanah liat, kain, kayu, dll."},
+{q:"Dibawah ini yang bukan bahan berkarya seni rupa berdasarkan sifat materialnya adalah...",o:["Bahan kasar","Bahan padat","Bahan cair","Bahan lunak","Bahan keras"],a:0,e:"Klasifikasi bahan berdasarkan sifat materialnya adalah: padat, cair, lunak, dan keras. 'Bahan kasar' bukan merupakan klasifikasi berdasarkan sifat material."},
+{q:"Bahan yang berasal dari alam tanpa campuran bahan kimia dan tidak diolah melalui proses pabrikasi adalah...",o:["Bahan olahan","Bahan alami","Bahan sintetis","Bahan campuran","Bahan murni"],a:1,e:"Bahan alami adalah bahan yang berasal langsung dari alam tanpa campuran bahan kimia dan tanpa proses pabrikasi, seperti tanah liat, kayu, batu, daun."},
+{q:"Teknik pembuatan karya seni rupa batik dengan cara proses printing mesin pabrik menghasilkan jenis batik…",o:["Printing","Tulis","Lukis","Cap","Celup ikat"],a:0,e:"Batik printing dibuat menggunakan mesin cetak pabrik dengan prinsip sablon/printing, bukan proses tradisional. Batik ini paling murah dan diproduksi massal."},
+{q:"Hasil karya seni yang diwujudkan dalam bentuk suara adalah...",o:["Seni musik","Seni rupa","Seni teater","Seni tari","Seni lukis"],a:0,e:"Seni musik adalah karya seni yang diwujudkan dalam bentuk suara, baik suara manusia (vokal) maupun suara alat musik."},
+{q:"Suara dalam musik dibagi 2 yaitu suara manusia dan suara...",o:["Iringan","Lagu","Alat musik","Nyanyian","Tetabuhan"],a:2,e:"Sumber suara dalam musik dibagi menjadi dua: suara manusia (vokal/nyanyian) dan suara alat musik (instrumental)."},
+{q:"Sumber bunyi alat musik ada... jenis",o:["4","5","3","2","1"],a:1,e:"Menurut klasifikasi Hornbostel-Sachs, sumber bunyi alat musik ada 5 jenis: Idiofon, Membranofon, Kordofon/Chordofon, Aerofon, dan Elektrofon."},
+{q:"Segala jenis alat musik yang sumber bunyinya berasal dari dawai atau senar disebut...",o:["Chordofon","Membranofon","Idiofon","Elektrofon","Aerofon"],a:0,e:"Chordofon (Kordofon) adalah alat musik yang sumber bunyinya dari getaran dawai/senar, contoh: gitar, biola, harpa, sasando."},
+{q:"Drum adalah contoh alat musik yang sumber bunyinya dari...",o:["Listrik","Dawai/senar","Lubang-lubang kecil","Selaput membran","Getaran alat itu sendiri"],a:3,e:"Drum termasuk Membranofon karena sumber bunyinya berasal dari getaran selaput membran (kulit/sintetis) yang dibentang pada rangka drum."},
+{q:"Dibawah ini contoh alat musik elektrofon adalah…",o:["Bass","Gitar","Seruling","Harpa","Harmonika"],a:0,e:"Bass elektrik adalah contoh alat musik elektrofon karena sumber bunyinya bergantung pada penggunaan listrik (pickup dan amplifier). Gitar akustik termasuk chordofon."},
+{q:"Segala jenis alat musik yang sumber bunyinya dari getaran alat itu sendiri disebut…",o:["Idiofon","Membranofon","Aerofon","Elektrofon","Chordofon"],a:0,e:"Idiofon adalah alat musik yang sumber bunyinya dari getaran bahan alat itu sendiri tanpa menggunakan dawai, membran, atau udara."},
+{q:"Triangel sumber bunyinya....",o:["Elektrofon","Chordofon","Aerofon","Membranofon","Idiofon"],a:4,e:"Triangel menghasilkan bunyi dari getaran logam Triangel itu sendiri saat dipukul, sehingga termasuk alat musik Idiofon."},
+{q:"Saxophone sumber bunyinya.......",o:["Membranofon","Aerofon","Chordofon","Elektrofon","Idiofon"],a:1,e:"Saxophone menghasilkan bunyi dari getaran kolom udara di dalam tabungnya yang ditiup, sehingga termasuk alat musik Aerofon."},
+{q:"Segala jenis alat musik yang sumber bunyinya dari tenaga listrik adalah.......",o:["Membranofon","Elektrofon","Chordofon","Aerofon","Idiofon"],a:1,e:"Elektrofon adalah alat musik yang sumber bunyinya memerlukan tenaga listrik, contoh: keyboard, synthesizer, bass elektrik."},
+{q:"Ukulele sumber bunyinya adalah…",o:["Membranofon","Chordofon","Elektrofon","Aerofon","Idiofon"],a:1,e:"Ukulele menghasilkan bunyi dari getaran dawai/senarnya saat dipetik, sehingga termasuk alat musik Chordofon."},
+{q:"Contoh alat musik yang sumber bunyinya dari rongga udara adalah…",o:["Triangel","Marakas","Tamborin","Pianika","Piano"],a:3,e:"Pianika menghasilkan bunyi dari getaran kolom udara di dalam rongganya saat ditiup, sehingga termasuk Aerofon. Piano termasuk Chordofon."},
+{q:"Cara memainkan alat musik perkusi adalah ...",o:["Ditekan","Ditiup","Dipukul","Digetarkan","Digesek"],a:2,e:"Alat musik perkusi dimainkan dengan cara dipukul, baik menggunakan tangan maupun stik/mallet, contoh: drum, triangel, marakas."},
+{q:"Sasando cara memainkannya adalah....",o:["Ditekan","Ditiup","Dipetik","Digetarkan","Digesek"],a:2,e:"Sasando adalah alat musik tradisional dari NTT yang dimainkan dengan cara dipetik menggunakan jari tangan pada dawai-dawarnya."},
+{q:"Rebab cara memainkannya adalah....",o:["Dipukul","Dipetik","Ditekan","Ditiup","Digesek"],a:4,e:"Rebab adalah alat musik tradisional yang dimainkan dengan cara digesek menggunakan busur pada dawai-dawarnya, mirip biola."},
+{q:"Kendang dan ketipung adalah contoh alat musik yang memiliki fungsi …",o:["Ritme","Harmonis","Melodis","Ritmis","Harmoni"],a:3,e:"Kendang dan ketipung berfungsi sebagai alat musik ritmis, yaitu mengatur dan mempertegas irama dalam permainan musik."},
+{q:"Alat musik yang berfungsi untuk memberikan irama adalah pengertian…",o:["Ritme","Harmonis","Melodis","Ritmis","Harmoni"],a:3,e:"Alat musik ritmis adalah alat musik yang berfungsi untuk mengatur, mempertegas, dan memberikan irama dalam suatu permainan musik."},
+{q:"Alat musik yang berfungsi sebagai pengiring dan dapat mengeluarkan paduan nada sekaligus adalah pengertian…",o:["Ritme","Ritmis","Melodis","Harmonis","Harmoni"],a:3,e:"Alat musik harmonis berfungsi sebagai pengiring dengan mengeluarkan paduan beberapa nada sekaligus (akord), contoh: gitar, piano, organ."},
+{q:"Gitar, rekorder, terompet, angklung, pianika, adalah contoh alat musik yang memiliki fungsi …",o:["Ritme","Ritmis","Harmonis","Melodis","Harmoni"],a:3,e:"Alat musik melodis adalah alat musik yang dapat mengeluarkan nada-nada berurutan membentuk melodi, contoh: gitar, rekorder, terompet, angklung, pianika."},
+{q:"Kolintang bahan pembuatannya dari….",o:["Kayu pohon","Bambu","Kulit hewan","Daun-daunan","Kuningan"],a:0,e:"Kolintang adalah alat musik tradisional dari Minahasa (Sulawesi Utara) yang terbuat dari bilah-bilah kayu pohon yang diatur membentuk tangga nada."}
+];
+
+// === STATE ===
+let quizQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let answers = []; // {selected: index, correct: boolean}
+let timerInterval = null;
+let timeLeft = 3600; // 60 menit dalam detik
+let startTime = 0;
+
+// === UTILITAS ===
+// Fisher-Yates shuffle
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// Format waktu MM:SS
+function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+// Huruf opsi
+const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+// === MULAI KUIS ===
+function startQuiz() {
+    // Acak 50 soal dari bank
+    const shuffled = shuffle(BANK);
+    quizQuestions = shuffled.slice(0, 50).map(q => {
+        // Acak urutan opsi dan catat index jawaban benar yang baru
+        const correctText = q.o[q.a];
+        const shuffledOpts = shuffle(q.o);
+        const newCorrectIndex = shuffledOpts.indexOf(correctText);
+        return { q: q.q, o: shuffledOpts, a: newCorrectIndex, e: q.e };
+    });
+
+    currentIndex = 0;
+    score = 0;
+    answers = [];
+    timeLeft = 3600;
+    startTime = Date.now();
+
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+
+    renderQuestion();
+    startTimer();
+}
+
+// === TIMER ===
+function startTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            finishQuiz();
+        }
+    }, 1000);
+}
+
+function updateTimerUI() {
+    document.getElementById('timerText').textContent = formatTime(timeLeft);
+    const pct = (timeLeft / 3600) * 100;
+    const fill = document.getElementById('timerFill');
+    fill.style.width = pct + '%';
+    // Ubah warna berdasarkan sisa waktu
+    fill.classList.remove('green', 'yellow', 'red');
+    if (pct > 50) fill.classList.add('green');
+    else if (pct > 20) fill.classList.add('yellow');
+    else fill.classList.add('red');
+}
+
+// === RENDER SOAL ===
+function renderQuestion() {
+    const q = quizQuestions[currentIndex];
+    const answered = answers[currentIndex] !== undefined;
+
+    document.getElementById('currentNum').textContent = currentIndex + 1;
+
+    let html = `<div class="q-card">
+        <div class="q-num">Soal ${currentIndex + 1} dari 50</div>
+        <div class="q-text">${q.q}</div>
+    </div>
+    <div class="options" id="optionsArea">`;
+
+    for (let i = 0; i < q.o.length; i++) {
+        let classes = 'opt-btn';
+        let icon = '';
+        if (answered) {
+            classes += ' disabled';
+            if (i === q.a) {
+                classes += ' correct';
+                icon = '<i class="fas fa-check" style="color:var(--correct);margin-left:auto;flex-shrink:0"></i>';
+            }
+            if (i === answers[currentIndex].selected && i !== q.a) {
+                classes += ' wrong';
+                icon = '<i class="fas fa-xmark" style="color:var(--wrong);margin-left:auto;flex-shrink:0"></i>';
+            }
+        }
+        html += `<button class="${classes}" ${answered ? '' : `onclick="selectOption(${i})"`}>
+            <span class="opt-letter">${LETTERS[i]}</span>
+            <span class="opt-label">${q.o[i]}</span>
+            ${icon}
+        </button>`;
+    }
+
+    html += '</div>';
+
+    if (answered) {
+        const isCorrect = answers[currentIndex].correct;
+        html += `<div class="explanation">
+            <div class="exp-title"><i class="fas fa-lightbulb"></i> Pembahasan</div>
+            <div class="exp-text">${q.e}</div>
+        </div>`;
+        const isLast = currentIndex === 49;
+        html += `<button class="btn-next" onclick="${isLast ? 'finishQuiz()' : 'nextQuestion()'}">
+            ${isLast ? 'Lihat Hasil' : 'Selanjutnya'} <i class="fas fa-arrow-right"></i>
+        </button>`;
+    }
+
+    document.getElementById('questionArea').innerHTML = html;
+}
+
+// === PILIH JAWABAN ===
+function selectOption(idx) {
+    if (answers[currentIndex] !== undefined) return;
+
+    const q = quizQuestions[currentIndex];
+    const isCorrect = idx === q.a;
+    if (isCorrect) score++;
+
+    answers[currentIndex] = { selected: idx, correct: isCorrect };
+    renderQuestion();
+}
+
+// === SOAL SELANJUTNYA ===
+function nextQuestion() {
+    currentIndex++;
+    renderQuestion();
+    // Scroll ke atas
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// === SELESAI KUIS ===
+function finishQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+
+    const wrong = answers.filter(a => a && !a.correct).length;
+    const unanswered = 50 - answers.length;
+    const correct = score;
+    const pct = Math.round((correct / 50) * 100);
+
+    // Icon dan label berdasarkan skor
+    let icon, label, color;
+    if (pct >= 80) {
+        icon = '<i class="fas fa-trophy" style="color:#EAB308"></i>';
+        label = 'Luar Biasa';
+        color = 'var(--correct)';
+        launchConfetti();
+    } else if (pct >= 60) {
+        icon = '<i class="fas fa-star" style="color:var(--accent)"></i>';
+        label = 'Bagus';
+        color = 'var(--accent)';
+    } else if (pct >= 40) {
+        icon = '<i class="fas fa-thumbs-up" style="color:#F59E0B"></i>';
+        label = 'Cukup';
+        color = '#F59E0B';
+    } else {
+        icon = '<i class="fas fa-book-open" style="color:var(--muted)"></i>';
+        label = 'Perlu Belajar Lagi';
+        color = 'var(--wrong)';
+    }
+
+    document.getElementById('resultIcon').innerHTML = icon;
+    document.getElementById('resultLabel').innerHTML = `<span style="color:${color}">${label}</span>`;
+    document.getElementById('resultScore').innerHTML = `${correct}<span class="slash">/50</span>`;
+    document.getElementById('resultPct').innerHTML = `<span style="color:${color}">${pct}%</span> Benar`;
+    document.getElementById('rCorrect').textContent = correct;
+    document.getElementById('rWrong').textContent = wrong;
+    document.getElementById('rUnanswered').textContent = unanswered;
+
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const usedMin = Math.floor(elapsed / 60);
+    const usedSec = elapsed % 60;
+    document.getElementById('resultTime').innerHTML = `<i class="fas fa-clock" style="margin-right:.3rem"></i> Waktu digunakan: ${usedMin} menit ${usedSec} detik`;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// === ULANGI ===
+function resetQuiz() {
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('startScreen').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// === KONFETI ===
+function launchConfetti() {
+    const colors = ['#22C55E', '#EAB308', '#C8956C', '#EF4444', '#3B82F6', '#A855F7'];
+    for (let i = 0; i < 60; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.width = (Math.random() * 8 + 4) + 'px';
+        el.style.height = (Math.random() * 12 + 6) + 'px';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        el.style.animationDelay = (Math.random() * 1.5) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+    }
+}
+</script>
+</body>
+</html>
